@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DİNİ ÇALIŞMALARIM — Dijital Belge Arşivi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Üst Çubuk -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button
+        id="menuToggleBtn"
+        class="icon-btn mobile-only"
+        type="button"
+        aria-label="Klasör menüsünü aç"
+        aria-expanded="false"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6" />
+          <line x1="3" y1="12" x2="21" y2="12" />
+          <line x1="3" y1="18" x2="21" y2="18" />
+        </svg>
+      </button>
+
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="siteTitle" class="brand-title">DİNİ ÇALIŞMALARIM</h1>
+          <p id="siteSubtitle" class="brand-subtitle">Dijital Belge Arşivi</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <input
+          id="searchInput"
+          type="search"
+          dir="auto"
+          placeholder="Tüm klasörlerde belge veya klasör ara..."
+          aria-label="Belge veya klasör ara"
+        />
+        <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" aria-label="Aramayı temizle">
+          &times;
+        </button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button
+        id="themeToggleBtn"
+        class="theme-btn"
+        type="button"
+        aria-label="Açık veya koyu tema seç"
+        title="Tema değiştir"
+      >
+        <span id="themeIcon" aria-hidden="true"></span>
+        <span id="themeLabel" class="theme-label">Koyu Mod</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobil Menü Arka Plan Karartma -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Ana Yerleşim -->
+  <div class="app-layout">
+    <!-- Sol Yan Menü (Hiyerarşik Klasör Ağacı) -->
+    <aside id="sidebar" class="sidebar" aria-label="Klasör Menüsü">
+      <div class="sidebar-header">
+        <span class="sidebar-heading">Klasörler</span>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Menüyü kapat">
+          &times;
+        </button>
+      </div>
+
+      <nav id="folderTree" class="folder-tree" aria-label="Klasör hiyerarşisi">
+        <!-- JavaScript ile otomatik doldurulur -->
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-row">
+          <span id="connectionDot" class="status-dot demo"></span>
+          <span id="connectionText" class="status-text">Önizleme (Demo)</span>
+        </div>
+        <button id="refreshBtn" class="refresh-btn" type="button" title="Drive klasörünü yeniden tara">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10" />
+            <polyline points="1 20 1 14 7 14" />
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+          </svg>
+          <span>Yenile</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Sağ Ana İçerik Alanı -->
+    <main class="main-content">
+      <!-- Konum Yolu (Breadcrumb) ve Araç Çubuğu -->
+      <section class="content-toolbar">
+        <nav id="breadcrumb" class="breadcrumb" aria-label="Konum yolu"></nav>
+
+        <div class="toolbar-controls">
+          <div class="filter-group" role="group" aria-label="Dosya türü filtresi">
+            <button class="filter-btn active" data-filter="all" type="button">Tümü</button>
+            <button class="filter-btn" data-filter="pdf" type="button">PDF</button>
+            <button class="filter-btn" data-filter="word" type="button">Word</button>
+            <button class="filter-btn" data-filter="excel" type="button">Excel</button>
+          </div>
+
+          <div class="view-group" role="group" aria-label="Görünüm seçimi">
+            <button id="gridViewBtn" class="view-btn active" type="button" aria-label="Kart görünümü" title="Kart görünümü">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
+            </button>
+            <button id="listViewBtn" class="view-btn" type="button" aria-label="Liste görünümü" title="Liste görünümü">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <circle cx="4" cy="6" r="1" fill="currentColor" />
+                <circle cx="4" cy="12" r="1" fill="currentColor" />
+                <circle cx="4" cy="18" r="1" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Yükleme veya Hata Bildirimi -->
+      <div id="statusBanner" class="status-banner hidden" role="status"></div>
+
+      <!-- Alt Klasörler Bölümü -->
+      <section id="subfoldersSection" class="content-section hidden">
+        <h2 class="section-title">Alt Klasörler</h2>
+        <div id="subfoldersContainer" class="subfolders-grid"></div>
+      </section>
+
+      <!-- Belgeler Bölümü -->
+      <section id="filesSection" class="content-section">
+        <div class="section-header-row">
+          <h2 id="filesSectionTitle" class="section-title">Belgeler</h2>
+          <span id="itemCountBadge" class="count-badge">0 öğe</span>
+        </div>
+        <div id="filesContainer" class="files-grid"></div>
+        <div id="emptyState" class="empty-state hidden">
+          <p class="empty-title">Burada görüntülenecek belge bulunamadı.</p>
+          <p class="empty-desc">Farklı bir klasör seçebilir veya arama filtresini temizleyebilirsiniz.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Site İçi Belge Okuyucu Penceresi (İndirme Butonu Yok) -->
+  <div id="readerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="modal-backdrop" id="readerBackdrop"></div>
+    <div id="readerDialog" class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="readerBadge" class="doc-badge">PDF</span>
+          <h3 id="readerTitle" class="modal-title" dir="auto">Belge Başlığı</h3>
+        </div>
+        <div class="modal-actions">
+          <button id="fullscreenBtn" class="icon-btn" type="button" aria-label="Tam ekran" title="Tam ekran">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+          <button id="closeReaderBtn" class="icon-btn close-btn" type="button" aria-label="Kapat" title="Kapat">
+            &times;
+          </button>
+        </div>
+      </div>
+
+      <div id="readerBody" class="modal-body">
+        <!-- Canlı Drive dosyası için iframe veya demo için örnek önizleme -->
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
