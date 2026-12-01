@@ -168,7 +168,8 @@
       return;
     }
 
-    showBanner("Google Drive klasörleri yükleniyor...", false);
+    renderAll();
+    showBanner("Google Drive ile güncel veriler kontrol ediliyor...", false);
 
     try {
       const sep = scriptUrl.includes("?") ? "&" : "?";

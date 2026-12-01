@@ -6,8 +6,7 @@ window.SITE_CONFIG = {
   ROOT_FOLDER_ID: "1BOKFebMASmnptCx7njnH71oYwoPh_Ijv",
 
   // Google Apps Script Web App bağlantısı.
-  // Boş bırakıldığında doğrudan DİNİ ÇALIŞMALARIM klasöründen alınan güncel verilerle çalışır.
-  APPS_SCRIPT_URL: "",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxvw9bhZ_kbKOD6k-VNSL2KrwKu_g315iEDWfMy2wOifkmHoO72a6NlJAbLzPBM-gtC/exec",
 
   // Ziyaretçiler için indirme butonu kapalıdır (sadece site içi okuma).
   SHOW_DOWNLOAD_BUTTON: false,
