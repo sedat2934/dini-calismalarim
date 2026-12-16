@@ -16,6 +16,9 @@
     expandedIds: new Set([INITIAL_TREE.id]),
     filterType: "all",
     searchQuery: "",
+    contentSearchResults: null,
+    contentSearchQuery: "",
+    isSearchingContent: false,
     viewMode: localStorage.getItem("viewMode") || "grid",
     theme: localStorage.getItem("theme") || "light",
     isLive: false,
@@ -27,6 +30,7 @@
     siteSubtitle: document.getElementById("siteSubtitle"),
     searchInput: document.getElementById("searchInput"),
     clearSearchBtn: document.getElementById("clearSearchBtn"),
+    contentSearchBtn: document.getElementById("contentSearchBtn"),
     themeToggleBtn: document.getElementById("themeToggleBtn"),
     themeIcon: document.getElementById("themeIcon"),
     themeLabel: document.getElementById("themeLabel"),
@@ -83,13 +87,30 @@
     el.searchInput.addEventListener("input", (e) => {
       state.searchQuery = e.target.value.trim();
       el.clearSearchBtn.classList.toggle("hidden", !state.searchQuery);
+      if (state.searchQuery !== state.contentSearchQuery) {
+        state.contentSearchResults = null;
+        state.contentSearchQuery = "";
+        showBanner("");
+      }
       renderMain();
     });
 
+    el.searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        runContentSearch();
+      }
+    });
+
+    el.contentSearchBtn.addEventListener("click", runContentSearch);
+
     el.clearSearchBtn.addEventListener("click", () => {
       state.searchQuery = "";
+      state.contentSearchResults = null;
+      state.contentSearchQuery = "";
       el.searchInput.value = "";
       el.clearSearchBtn.classList.add("hidden");
+      showBanner("");
       renderMain();
     });
 
@@ -393,10 +414,71 @@
     });
   }
 
+  // Google Drive Belge İçi Tam Metin Arama
+  async function runContentSearch() {
+    const query = el.searchInput.value.trim();
+    state.searchQuery = query;
+    el.clearSearchBtn.classList.toggle("hidden", !query);
+
+    if (query.length < 2) {
+      showBanner("Belgelerin içinde aramak için en az 2 karakter yazın.", false);
+      return;
+    }
+
+    const scriptUrl = (config.APPS_SCRIPT_URL || "").trim();
+    if (!scriptUrl) {
+      showBanner("Belge içi arama için Google Apps Script bağlantısı gereklidir.", true);
+      return;
+    }
+
+    if (state.isSearchingContent) return;
+    state.isSearchingContent = true;
+    el.contentSearchBtn.disabled = true;
+    el.contentSearchBtn.textContent = "Taranıyor...";
+    showBanner(`"${query}" kelimesi belgelerin içinde aranıyor...`, false);
+
+    try {
+      const sep = scriptUrl.includes("?") ? "&" : "?";
+      const url = `${scriptUrl}${sep}q=${encodeURIComponent(query)}`;
+      const response = await fetch(url, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`Sunucu yanıtı: ${response.status}`);
+      }
+      const data = await response.json();
+
+      if (!data || data.mode !== "content_search") {
+        showBanner(
+          "Belge içi aramanın çalışması için Google Apps Script kodunu güncelleyip yeni sürüm olarak dağıtmanız gerekiyor.",
+          true
+        );
+        return;
+      }
+
+      state.contentSearchResults = Array.isArray(data.files) ? data.files : [];
+      state.contentSearchQuery = query;
+
+      if (state.contentSearchResults.length === 0) {
+        showBanner(`"${query}" kelimesi belgelerin içinde bulunamadı.`, false);
+      } else {
+        showBanner(
+          `"${query}" kelimesi ${state.contentSearchResults.length} belgenin içeriğinde bulundu.`,
+          false
+        );
+      }
+      renderMain();
+    } catch (err) {
+      showBanner("Belge içi arama sırasında bağlantı hatası oluştu. Lütfen tekrar deneyin.", true);
+    } finally {
+      state.isSearchingContent = false;
+      el.contentSearchBtn.disabled = false;
+      el.contentSearchBtn.textContent = "İçinde Ara";
+    }
+  }
+
   function renderSearchResults() {
     const query = state.searchQuery.toLocaleLowerCase("tr");
     const matchedFolders = [];
-    const matchedFiles = [];
+    const matchedFilesMap = new Map();
 
     function walk(folder, pathNames) {
       const currentPath = [...pathNames, folder.name];
@@ -405,7 +487,7 @@
       }
       (folder.files || []).forEach((file) => {
         if (file.name.toLocaleLowerCase("tr").includes(query) && matchesTypeFilter(file)) {
-          matchedFiles.push({
+          matchedFilesMap.set(file.id, {
             ...file,
             folderPath: currentPath.join(" / "),
           });
@@ -415,8 +497,29 @@
     }
 
     walk(state.tree, []);
+
+    const hasContentResults =
+      Array.isArray(state.contentSearchResults) && state.contentSearchQuery === state.searchQuery;
+    if (hasContentResults) {
+      state.contentSearchResults.forEach((file) => {
+        if (!matchesTypeFilter(file)) return;
+        const existing = matchedFilesMap.get(file.id);
+        if (existing) {
+          existing.matchedInContent = true;
+        } else {
+          matchedFilesMap.set(file.id, {
+            ...file,
+            matchedInContent: true,
+          });
+        }
+      });
+    }
+
+    const matchedFiles = Array.from(matchedFilesMap.values());
     renderSubfolders(matchedFolders);
-    el.filesSectionTitle.textContent = `"${state.searchQuery}" için Arama Sonuçları`;
+    el.filesSectionTitle.textContent = hasContentResults
+      ? `"${state.searchQuery}" için Ad ve İçerik Sonuçları`
+      : `"${state.searchQuery}" için Arama Sonuçları (İçerik için Enter'a basın)`;
     renderFiles(matchedFiles, true);
   }
 
@@ -457,6 +560,13 @@
         pathEl.setAttribute("dir", "auto");
         pathEl.textContent = file.folderPath;
         info.appendChild(pathEl);
+      }
+
+      if (file.matchedInContent) {
+        const matchPill = document.createElement("span");
+        matchPill.className = "content-match-pill";
+        matchPill.textContent = "İçerikte bulundu";
+        info.appendChild(matchPill);
       }
 
       top.appendChild(badge);

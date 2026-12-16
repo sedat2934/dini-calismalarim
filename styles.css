@@ -132,13 +132,56 @@ body {
 
 .topbar-center {
   flex: 1;
-  max-width: 460px;
+  max-width: 560px;
+}
+
+.search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .search-box {
   position: relative;
   display: flex;
   align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.content-search-btn {
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.content-search-btn:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.content-search-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.content-match-pill {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--excel-bg);
+  color: var(--excel-fg);
+  font-size: 0.72rem;
+  font-weight: 600;
 }
 
 .search-icon {
